@@ -1,7 +1,8 @@
 from pathlib import Path as FilePath
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Request
+from fastapi import APIRouter, Depends, Path, Query, Request
+from fastapi.exceptions import RequestValidationError
 
 from app import services
 from app.schemas import (
@@ -10,6 +11,7 @@ from app.schemas import (
     Error,
     Issue,
     IssueCreate,
+    IssueFilters,
     IssuePatch,
     StatusChange,
     User,
@@ -41,8 +43,17 @@ def post_issue(payload: IssueCreate, db_path: DbPath) -> dict:
 
 
 @router.get("/issues", response_model=list[Issue], responses=INVALID)
-def get_issues(db_path: DbPath) -> list[dict]:
-    return services.list_issues(db_path)
+def get_issues(
+    filters: Annotated[IssueFilters, Query()], request: Request, db_path: DbPath
+) -> list[dict]:
+    duplicates = [
+        {"loc": ("query", name), "msg": "Передайте фільтр лише один раз", "type": "value_error"}
+        for name in ("status", "priority")
+        if len(request.query_params.getlist(name)) > 1
+    ]
+    if duplicates:
+        raise RequestValidationError(duplicates)
+    return services.list_issues(db_path, filters)
 
 
 @router.get("/issues/{id}", response_model=Issue, responses=ISSUE_ERRORS)

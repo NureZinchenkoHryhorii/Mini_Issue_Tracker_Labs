@@ -32,6 +32,13 @@ class IssueCreate(BaseModel):
     priority: Priority = "medium"
 
 
+class IssueFilters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: Status | None = None
+    priority: Priority | None = None
+
+
 @with_config(ConfigDict(extra="forbid", strict=True))
 class IssueChanges(TypedDict, total=False):
     title: Title

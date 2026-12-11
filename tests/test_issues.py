@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from app.services import matches_priority, matches_status
 
 
 def create_issue(client, **values):
@@ -197,3 +198,59 @@ def test_validation_precedes_existence_and_state(client):
     assert client.patch("/issues/999", json={}).status_code == 422
     assert client.patch("/issues/999", json={"title": "Valid title"}).status_code == 404
     assert client.patch("/issues/999/status", json={"status": "OPEN"}).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("predicate", "field", "matching", "different"),
+    [
+        pytest.param(matches_status, "status", "OPEN", "CLOSED", id="status"),
+        pytest.param(matches_priority, "priority", "high", "low", id="priority"),
+    ],
+)
+@pytest.mark.parametrize("case", ["missing", "match", "mismatch"])
+def test_filter_predicates_are_exact_and_do_not_mutate(
+    predicate, field, matching, different, case
+):
+    issue = {field: matching}
+    value = {"missing": None, "match": matching, "mismatch": different}[case]
+    assert predicate(issue, value) is (case != "mismatch")
+    assert issue == {field: matching}
+
+
+def test_list_issues_filters_individually_and_with_and(client):
+    open_high = create_issue(client, title="Open high", priority="high")
+    open_low = create_issue(client, title="Open low", priority="low")
+    issue_high = create_issue(client, title="Closed high", priority="high")
+    issue_low = create_issue(client, title="Closed low", priority="low")
+    closed_high = client.patch(f"/issues/{issue_high['id']}/status", json={"status": "CLOSED"})
+    closed_low = client.patch(f"/issues/{issue_low['id']}/status", json={"status": "CLOSED"})
+    assert closed_high.status_code == closed_low.status_code == 200
+
+    for query, expected in [
+        ("status=OPEN", [open_high, open_low]),
+        ("priority=high", [open_high, closed_high.json()]),
+        ("status=OPEN&priority=high", [open_high]),
+        ("status=IN_PROGRESS", []),
+    ]:
+        response = client.get(f"/issues?{query}")
+        assert response.status_code == 200
+        assert response.json() == expected
+
+
+@pytest.mark.parametrize(
+    ("query", "field"),
+    [
+        ("status=open", "status"),
+        ("priority=High", "priority"),
+        ("status=", "status"),
+        ("priority=", "priority"),
+        ("status=OPEN&status=OPEN", "status"),
+        ("priority=low&priority=high", "priority"),
+        ("important=true", "important"),
+    ],
+)
+def test_invalid_filters_use_envelope(client, query, field):
+    response = client.get(f"/issues?{query}")
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
+    assert response.json()["details"][0]["field"] == f"query.{field}"

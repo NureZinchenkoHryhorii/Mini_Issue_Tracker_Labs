@@ -2,7 +2,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app import database
-from app.schemas import CommentCreate, IssueChanges, IssueCreate, Status
+from app.schemas import (
+    CommentCreate,
+    IssueChanges,
+    IssueCreate,
+    IssueFilters,
+    Priority,
+    Status,
+)
 
 TRANSITIONS = {
     "OPEN": {"IN_PROGRESS", "CLOSED"},
@@ -36,9 +43,21 @@ def create_issue(path: Path, payload: IssueCreate) -> dict:
         return database.insert_issue(db, payload.model_dump(), created_now())
 
 
-def list_issues(path: Path) -> list[dict]:
+def matches_status(issue: dict, value: Status | None) -> bool:
+    return value is None or issue["status"] == value
+
+
+def matches_priority(issue: dict, value: Priority | None) -> bool:
+    return value is None or issue["priority"] == value
+
+
+def list_issues(path: Path, filters: IssueFilters) -> list[dict]:
     with database.connection(path) as db:
-        return database.list_issues(db)
+        issues = database.list_issues(db)
+    return [
+        issue for issue in issues
+        if matches_status(issue, filters.status) and matches_priority(issue, filters.priority)
+    ]
 
 
 def require_issue(db, issue_id: str) -> dict:
