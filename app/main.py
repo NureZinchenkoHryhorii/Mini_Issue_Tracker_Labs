@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.database import initialize
 from app.routes import router
-from app.services import IssueNotFound
+from app.services import IssueNotFound, StateConflict
 
 DEFAULT_DB = Path(__file__).resolve().parents[1] / "data" / "app.db"
 
@@ -34,6 +34,13 @@ def create_app(db_path: str | Path = DEFAULT_DB) -> FastAPI:
     @app.exception_handler(IssueNotFound)
     async def issue_not_found(_: Request, __: IssueNotFound) -> JSONResponse:
         return error_response(404, "ISSUE_NOT_FOUND", "Заявку не знайдено", [])
+
+    @app.exception_handler(StateConflict)
+    async def state_conflict(_: Request, error: StateConflict) -> JSONResponse:
+        return error_response(
+            409, "STATE_CONFLICT", "Операція не дозволена в поточному стані",
+            [{"field": error.field, "reason": error.reason}],
+        )
 
     @app.get("/health")
     def health() -> dict[str, str]:

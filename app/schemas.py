@@ -1,6 +1,14 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    with_config,
+)
+from typing_extensions import TypedDict
 
 Status = Literal["OPEN", "IN_PROGRESS", "CLOSED"]
 Priority = Literal["low", "medium", "high"]
@@ -21,6 +29,29 @@ class IssueCreate(BaseModel):
     title: Title
     description: Description = ""
     priority: Priority = "medium"
+
+
+@with_config(ConfigDict(extra="forbid", strict=True))
+class IssueChanges(TypedDict, total=False):
+    title: Title
+    description: Description
+    priority: Priority
+    assignee_id: UserId | None
+
+
+def require_changes(values: IssueChanges) -> IssueChanges:
+    if not values:
+        raise ValueError("Передайте щонайменше одне поле для зміни")
+    return values
+
+
+IssuePatch = Annotated[IssueChanges, AfterValidator(require_changes)]
+
+
+class StatusChange(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    status: Status
 
 
 class User(BaseModel):

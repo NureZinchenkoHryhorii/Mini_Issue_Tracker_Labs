@@ -4,12 +4,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Request
 
 from app import services
-from app.schemas import Error, Issue, IssueCreate, User
+from app.schemas import Error, Issue, IssueCreate, IssuePatch, StatusChange, User
 
 router = APIRouter()
 
 INVALID = {422: {"model": Error}}
 ISSUE_ERRORS = {**INVALID, 404: {"model": Error}}
+WRITE_ERRORS = {**ISSUE_ERRORS, 409: {"model": Error}}
 IssueId = Annotated[str, Path(pattern=r"^[0-9]*[1-9][0-9]*$")]
 
 
@@ -38,3 +39,13 @@ def get_issues(db_path: DbPath) -> list[dict]:
 @router.get("/issues/{id}", response_model=Issue, responses=ISSUE_ERRORS)
 def get_issue(id: IssueId, db_path: DbPath) -> dict:
     return services.get_issue(db_path, id)
+
+
+@router.patch("/issues/{id}", response_model=Issue, responses=WRITE_ERRORS)
+def patch_issue(id: IssueId, changes: IssuePatch, db_path: DbPath) -> dict:
+    return services.patch_issue(db_path, id, changes)
+
+
+@router.patch("/issues/{id}/status", response_model=Issue, responses=WRITE_ERRORS)
+def patch_status(id: IssueId, payload: StatusChange, db_path: DbPath) -> dict:
+    return services.change_status(db_path, id, payload.status)

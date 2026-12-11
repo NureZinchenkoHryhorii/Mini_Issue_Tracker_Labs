@@ -73,3 +73,19 @@ def list_issues(db: sqlite3.Connection) -> list[dict]:
 def find_issue(db: sqlite3.Connection, issue_id: str) -> dict | None:
     row = db.execute("SELECT * FROM issues WHERE id = ?", (issue_id,)).fetchone()
     return dict(row) if row is not None else None
+
+
+def update_issue(db: sqlite3.Connection, issue: dict) -> None:
+    db.execute(
+        """
+        UPDATE issues
+        SET title = :title, description = :description, priority = :priority,
+            assignee_id = :assignee_id
+        WHERE id = :id
+        """,
+        issue,
+    )
+
+
+def update_status(db: sqlite3.Connection, issue_id: int, status: str) -> None:
+    db.execute("UPDATE issues SET status = ? WHERE id = ?", (status, issue_id))

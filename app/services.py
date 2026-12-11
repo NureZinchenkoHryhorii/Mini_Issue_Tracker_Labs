@@ -2,11 +2,24 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app import database
-from app.schemas import IssueCreate
+from app.schemas import IssueChanges, IssueCreate, Status
+
+TRANSITIONS = {
+    "OPEN": {"IN_PROGRESS", "CLOSED"},
+    "IN_PROGRESS": {"CLOSED"},
+    "CLOSED": set(),
+}
 
 
 class IssueNotFound(Exception):
     pass
+
+
+class StateConflict(Exception):
+    def __init__(self, field: str, reason: str) -> None:
+        self.field = field
+        self.reason = reason
+        super().__init__(reason)
 
 
 def created_now() -> str:
@@ -38,3 +51,26 @@ def require_issue(db, issue_id: str) -> dict:
 def get_issue(path: Path, issue_id: str) -> dict:
     with database.connection(path) as db:
         return require_issue(db, issue_id)
+
+
+def patch_issue(path: Path, issue_id: str, changes: IssueChanges) -> dict:
+    with database.connection(path, write=True) as db:
+        issue = require_issue(db, issue_id)
+        if issue["status"] == "CLOSED":
+            raise StateConflict("body", "Закриту заявку не можна редагувати")
+        updated = {**issue, **changes}
+        if updated != issue:
+            database.update_issue(db, updated)
+        return updated
+
+
+def change_status(path: Path, issue_id: str, status: Status) -> dict:
+    with database.connection(path, write=True) as db:
+        issue = require_issue(db, issue_id)
+        current = issue["status"]
+        if status == current:
+            return issue
+        if status not in TRANSITIONS[current]:
+            raise StateConflict("body.status", f"Перехід {current} → {status} заборонений")
+        database.update_status(db, issue["id"], status)
+        return {**issue, "status": status}
