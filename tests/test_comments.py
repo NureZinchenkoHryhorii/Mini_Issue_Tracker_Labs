@@ -97,15 +97,25 @@ def test_comments_distinguish_missing_issue_and_empty_collection(client):
         assert response.json()["details"][0]["field"] == "path.id"
 
 
-def test_comment_survives_app_restart(tmp_path):
+def test_issue_and_comment_survive_app_restart(tmp_path):
     db_path = tmp_path / "restart.db"
     with TestClient(create_app(db_path)) as client:
-        url = f"/issues/{create_issue(client)}/comments"
+        issue_url = f"/issues/{create_issue(client)}"
+        assigned = client.patch(issue_url, json={"assignee_id": 1})
+        assert assigned.status_code == 200
+        url = f"{issue_url}/comments"
         response = client.post(url, json={"author_id": 2, "text": "Persist this comment"})
         assert response.status_code == 201
         comment = response.json()
+        closed = client.patch(f"{issue_url}/status", json={"status": "CLOSED"})
+        assert closed.status_code == 200
+        assert closed.json() == {**assigned.json(), "status": "CLOSED"}
 
     with TestClient(create_app(db_path)) as client:
+        issue = client.get(issue_url)
+        assert issue.status_code == 200
+        assert issue.json() == closed.json()
+        assert issue.json()["assignee_id"] == 1
         response = client.get(url)
         assert response.status_code == 200
         assert response.json() == [comment]
