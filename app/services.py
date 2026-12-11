@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app import database
-from app.schemas import IssueChanges, IssueCreate, Status
+from app.schemas import CommentCreate, IssueChanges, IssueCreate, Status
 
 TRANSITIONS = {
     "OPEN": {"IN_PROGRESS", "CLOSED"},
@@ -74,3 +74,17 @@ def change_status(path: Path, issue_id: str, status: Status) -> dict:
             raise StateConflict("body.status", f"Перехід {current} → {status} заборонений")
         database.update_status(db, issue["id"], status)
         return {**issue, "status": status}
+
+
+def create_comment(path: Path, issue_id: str, payload: CommentCreate) -> dict:
+    with database.connection(path, write=True) as db:
+        issue = require_issue(db, issue_id)
+        return database.insert_comment(
+            db, issue["id"], payload.author_id, payload.text, created_now()
+        )
+
+
+def list_comments(path: Path, issue_id: str) -> list[dict]:
+    with database.connection(path) as db:
+        issue = require_issue(db, issue_id)
+        return database.list_comments(db, issue["id"])

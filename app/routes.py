@@ -4,7 +4,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Request
 
 from app import services
-from app.schemas import Error, Issue, IssueCreate, IssuePatch, StatusChange, User
+from app.schemas import (
+    Comment,
+    CommentCreate,
+    Error,
+    Issue,
+    IssueCreate,
+    IssuePatch,
+    StatusChange,
+    User,
+)
 
 router = APIRouter()
 
@@ -49,3 +58,13 @@ def patch_issue(id: IssueId, changes: IssuePatch, db_path: DbPath) -> dict:
 @router.patch("/issues/{id}/status", response_model=Issue, responses=WRITE_ERRORS)
 def patch_status(id: IssueId, payload: StatusChange, db_path: DbPath) -> dict:
     return services.change_status(db_path, id, payload.status)
+
+
+@router.post("/issues/{id}/comments", response_model=Comment, status_code=201, responses=ISSUE_ERRORS)
+def post_comment(id: IssueId, payload: CommentCreate, db_path: DbPath) -> dict:
+    return services.create_comment(db_path, id, payload)
+
+
+@router.get("/issues/{id}/comments", response_model=list[Comment], responses=ISSUE_ERRORS)
+def get_comments(id: IssueId, db_path: DbPath) -> list[dict]:
+    return services.list_comments(db_path, id)

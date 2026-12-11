@@ -21,6 +21,7 @@ def trim_text(value: object) -> object:
 
 
 Title = Annotated[str, Field(min_length=3, max_length=120), BeforeValidator(trim_text)]
+CommentText = Annotated[str, Field(min_length=1, max_length=1000), BeforeValidator(trim_text)]
 
 
 class IssueCreate(BaseModel):
@@ -54,6 +55,13 @@ class StatusChange(BaseModel):
     status: Status
 
 
+class CommentCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    author_id: UserId
+    text: CommentText
+
+
 class User(BaseModel):
     id: int
     name: str
@@ -66,6 +74,14 @@ class Issue(BaseModel):
     priority: Priority
     status: Status
     assignee_id: UserId | None
+    created_at: str
+
+
+class Comment(BaseModel):
+    id: int
+    issue_id: int
+    author_id: UserId
+    text: str
     created_at: str
 
 
