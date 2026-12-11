@@ -1,19 +1,19 @@
-fr,user_story,acceptance_criterion,component,api,future_test
-FR-01,US-01,AC-01-01,HTTP API + Service + Database,POST /issues,test_create_issue_normalizes_title_and_sets_defaults
-FR-01,US-01,AC-01-02,HTTP API,POST /issues,test_create_issue_title_length_boundaries
-FR-01,US-01,AC-01-03,HTTP API + Service,POST /issues,test_create_issue_accepts_explicit_case_sensitive_priority
-FR-02,US-02,AC-02-01,Service + Database,GET /issues | GET /issues/{id},test_list_issues_filters_individually_and_with_and
-FR-02,US-02,AC-02-02,HTTP API + Service,GET /issues | GET /issues/{id},test_issue_reads_distinguish_empty_missing_and_invalid
-FR-03,US-03,AC-03-01,Service + Database,PATCH /issues/{id},test_patch_preserves_omitted_fields
-FR-03,US-03,AC-03-02,HTTP API + Service + Database,PATCH /issues/{id},test_patch_rejects_mixed_valid_and_invalid_changes_atomically
-FR-03,US-03,AC-03-03,HTTP API + Service,PATCH /issues/{id},test_patch_rejects_closed_edit_empty_and_forbidden_fields
-FR-04,US-04,AC-04-01,Service + Database,PATCH /issues/{id}/status,test_status_allows_each_forward_transition
-FR-04,US-04,AC-04-02,Service + Database,PATCH /issues/{id}/status,test_status_rejects_each_forbidden_transition
-FR-04,US-04,AC-04-03,Service + Database,PATCH /issues/{id}/status,test_repeating_each_current_status_is_successful_and_unchanged
-FR-05,US-05,AC-05-01,Service + Database,PATCH /issues/{id},test_assign_reassign_and_clear_assignee
-FR-05,US-05,AC-05-02,HTTP API + Service,PATCH /issues/{id},test_reject_unknown_assignee_and_closed_assignment
-FR-06,US-06,AC-06-01,Service + Database,POST /issues/{id}/comments | GET /issues/{id}/comments,test_closed_issue_comments_preserve_authors_and_order
-FR-06,US-06,AC-06-02,HTTP API + Service,POST /issues/{id}/comments,test_comment_boundaries_and_author_validation
-FR-06,US-06,AC-06-03,Service,POST /issues/{id}/comments | GET /issues/{id}/comments,test_comments_distinguish_missing_issue_and_empty_collection
-FR-07,US-07,AC-07-01,Database,GET /issues/{id} | GET /issues/{id}/comments,test_issue_and_comment_survive_process_restart
-FR-07,US-07,AC-07-02,HTTP API + Database,PATCH /issues/{id},test_invalid_json_shape_and_boolean_id_preserve_data
+fr,user_story,acceptance_criterion,component,api,slice,test
+FR-01,US-01,AC-01-01,HTTP API + Service + Database,POST /issues,A,tests/test_issues.py::test_create_issue_normalizes_title_and_sets_defaults
+FR-01,US-01,AC-01-02,HTTP API,POST /issues,A,tests/test_issues.py::test_create_issue_title_length_boundaries
+FR-01,US-01,AC-01-03,HTTP API + Service,POST /issues,A,tests/test_issues.py::test_create_issue_accepts_explicit_case_sensitive_priority
+FR-02,US-02,AC-02-01,Service + Database,GET /issues | GET /issues/{id},A+D,tests/test_issues.py::test_list_issues_filters_individually_and_with_and | tests/test_issues.py::test_issue_list_is_ordered_and_detail_matches
+FR-02,US-02,AC-02-02,HTTP API + Service,GET /issues | GET /issues/{id},A+D,tests/test_issues.py::test_list_issues_filters_individually_and_with_and | tests/test_issues.py::test_issue_reads_distinguish_empty_missing_and_invalid | tests/test_issues.py::test_invalid_filters_use_envelope
+FR-03,US-03,AC-03-01,Service + Database,PATCH /issues/{id},B,tests/test_issues.py::test_patch_preserves_omitted_fields
+FR-03,US-03,AC-03-02,HTTP API + Service + Database,PATCH /issues/{id},B,tests/test_issues.py::test_patch_rejects_mixed_valid_and_invalid_changes_atomically
+FR-03,US-03,AC-03-03,HTTP API + Service,PATCH /issues/{id},B,tests/test_issues.py::test_patch_rejects_closed_edit | tests/test_issues.py::test_patch_rejects_empty_and_forbidden_fields
+FR-04,US-04,AC-04-01,Service + Database,PATCH /issues/{id}/status,B,tests/test_issues.py::test_status_allows_each_forward_transition
+FR-04,US-04,AC-04-02,Service + Database,PATCH /issues/{id}/status,B,tests/test_issues.py::test_status_rejects_each_forbidden_transition
+FR-04,US-04,AC-04-03,Service + Database,PATCH /issues/{id}/status,B,tests/test_issues.py::test_repeating_each_current_status_is_successful_and_unchanged
+FR-05,US-05,AC-05-01,Service + Database,PATCH /issues/{id},B,tests/test_issues.py::test_assign_reassign_and_clear_assignee
+FR-05,US-05,AC-05-02,HTTP API + Service,PATCH /issues/{id},B,tests/test_issues.py::test_reject_unknown_assignee_and_closed_assignment
+FR-06,US-06,AC-06-01,Service + Database,POST /issues/{id}/comments | GET /issues/{id}/comments,C,tests/test_comments.py::test_closed_issue_comments_preserve_authors_and_order
+FR-06,US-06,AC-06-02,HTTP API + Service,POST /issues/{id}/comments,C,tests/test_comments.py::test_comment_boundaries_and_author_validation
+FR-06,US-06,AC-06-03,Service,POST /issues/{id}/comments | GET /issues/{id}/comments,C,tests/test_comments.py::test_comments_distinguish_missing_issue_and_empty_collection
+FR-07,US-07,AC-07-01,Database,GET /issues/{id} | GET /issues/{id}/comments,A+B+C,tests/test_comments.py::test_issue_and_comment_survive_app_restart
+FR-07,US-07,AC-07-02,HTTP API + Database,PATCH /issues/{id},B,tests/test_issues.py::test_invalid_json_shape_and_boolean_id_preserve_data

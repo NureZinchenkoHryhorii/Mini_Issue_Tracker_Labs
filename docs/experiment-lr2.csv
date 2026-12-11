@@ -1,0 +1,5 @@
+task,responsible,executor,mode,skill,elapsed_seconds,first_predicate_checks,final_predicate_checks,substantive_edits,agent_test_restarts,ai_requests,quota,tool,model,notes
+matches_status,Григорій Зінченко,N/A,no-AI planned,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Самостійну контрольну спробу не зафіксовано
+matches_status,Григорій Зінченко,Codex,AI-assisted implementation,no,N/A,3/3,3/3,0,N/A,N/A,N/A,Codex Work Mode,N/A,Інтегрований варіант перевірено окремими симетричними сценаріями
+matches_priority,Тимофій Кадигроб,Codex,AI-assisted implementation,no,N/A,3/3,3/3,0,N/A,N/A,N/A,Codex Work Mode,N/A,Для всього зрізу D було одне виправлення формату імпортів без зміни предикатів
+slice D integration,Команда,Codex,AI-assisted integration,no,46,6/6,6/6,0,1,N/A,N/A,Codex Work Mode,N/A,Спільний час реалізації та перевірки обох предикатів і маршруту; окремого часу по задачах немає
