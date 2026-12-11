@@ -48,3 +48,28 @@ def initialize(path: Path) -> None:
             "INSERT INTO users (id, name) VALUES (?, ?) ON CONFLICT (id) DO NOTHING",
             USERS,
         )
+
+
+def list_users(db: sqlite3.Connection) -> list[dict]:
+    return [dict(row) for row in db.execute("SELECT id, name FROM users ORDER BY id")]
+
+
+def insert_issue(db: sqlite3.Connection, values: dict, created_at: str) -> dict:
+    row = db.execute(
+        """
+        INSERT INTO issues (title, description, priority, status, created_at)
+        VALUES (:title, :description, :priority, 'OPEN', :created_at)
+        RETURNING *
+        """,
+        {**values, "created_at": created_at},
+    ).fetchone()
+    return dict(row)
+
+
+def list_issues(db: sqlite3.Connection) -> list[dict]:
+    return [dict(row) for row in db.execute("SELECT * FROM issues ORDER BY id")]
+
+
+def find_issue(db: sqlite3.Connection, issue_id: str) -> dict | None:
+    row = db.execute("SELECT * FROM issues WHERE id = ?", (issue_id,)).fetchone()
+    return dict(row) if row is not None else None

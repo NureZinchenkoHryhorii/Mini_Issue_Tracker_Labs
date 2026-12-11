@@ -1,0 +1,40 @@
+from pathlib import Path as FilePath
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Request
+
+from app import services
+from app.schemas import Error, Issue, IssueCreate, User
+
+router = APIRouter()
+
+INVALID = {422: {"model": Error}}
+ISSUE_ERRORS = {**INVALID, 404: {"model": Error}}
+IssueId = Annotated[str, Path(pattern=r"^[0-9]*[1-9][0-9]*$")]
+
+
+def database_path(request: Request) -> FilePath:
+    return request.app.state.db_path
+
+
+DbPath = Annotated[FilePath, Depends(database_path)]
+
+
+@router.get("/users", response_model=list[User])
+def get_users(db_path: DbPath) -> list[dict]:
+    return services.get_users(db_path)
+
+
+@router.post("/issues", response_model=Issue, status_code=201, responses=INVALID)
+def post_issue(payload: IssueCreate, db_path: DbPath) -> dict:
+    return services.create_issue(db_path, payload)
+
+
+@router.get("/issues", response_model=list[Issue], responses=INVALID)
+def get_issues(db_path: DbPath) -> list[dict]:
+    return services.list_issues(db_path)
+
+
+@router.get("/issues/{id}", response_model=Issue, responses=ISSUE_ERRORS)
+def get_issue(id: IssueId, db_path: DbPath) -> dict:
+    return services.get_issue(db_path, id)
