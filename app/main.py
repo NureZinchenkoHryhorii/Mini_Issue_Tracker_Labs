@@ -8,11 +8,14 @@ from fastapi.responses import JSONResponse
 from app.database import initialize
 from app.routes import router
 from app.services import IssueNotFound, StateConflict
+from app.triage import TriageService, configured_triage
 
 DEFAULT_DB = Path(__file__).resolve().parents[1] / "data" / "app.db"
 
 
-def create_app(db_path: str | Path = DEFAULT_DB) -> FastAPI:
+def create_app(
+    db_path: str | Path = DEFAULT_DB, *, triage_service: TriageService | None = None
+) -> FastAPI:
     database_path = Path(db_path)
 
     @asynccontextmanager
@@ -22,6 +25,7 @@ def create_app(db_path: str | Path = DEFAULT_DB) -> FastAPI:
 
     app = FastAPI(title="Mini Issue Tracker", lifespan=lifespan)
     app.state.db_path = database_path
+    app.state.triage = configured_triage() if triage_service is None else triage_service
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, error: RequestValidationError) -> JSONResponse:

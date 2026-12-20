@@ -16,6 +16,7 @@ from app.schemas import (
     StatusChange,
     User,
 )
+from app.triage import TriageResponse
 
 router = APIRouter()
 
@@ -79,3 +80,11 @@ def post_comment(id: IssueId, payload: CommentCreate, db_path: DbPath) -> dict:
 @router.get("/issues/{id}/comments", response_model=list[Comment], responses=ISSUE_ERRORS)
 def get_comments(id: IssueId, db_path: DbPath) -> list[dict]:
     return services.list_comments(db_path, id)
+
+
+@router.post("/issues/{id}/triage", response_model=TriageResponse, responses=ISSUE_ERRORS)
+def post_triage(id: IssueId, db_path: DbPath, request: Request) -> TriageResponse:
+    issue = services.get_issue(db_path, id)
+    return request.app.state.triage.recommend(
+        issue["id"], issue["title"], issue["description"]
+    ).response

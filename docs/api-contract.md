@@ -39,6 +39,7 @@
 | PATCH /issues/{id}/status | id | — | Обов’язковий status за [матрицею переходів](requirements.md#життєвий-цикл) | 200 Issue | 404, 409, 422 |
 | POST /issues/{id}/comments | id | — | Обов’язкові author_id і text | 201 Comment | 404, 422 |
 | GET /issues/{id}/comments | id | — | — | 200 Comment[] | 404, 422 |
+| POST /issues/{id}/triage | id | — | — | 200 TriageResponse | 404, 422 |
 
 Відомий параметр фільтра з порожнім значенням або кількома значеннями дає 422. Непідтримуваний query-параметр у `GET /issues` дає 422. `GET /users` повертає фіксований довідник у порядку id.
 
@@ -99,3 +100,33 @@ GET /issues/7/comments
 ```
 
 Текст повідомлень у прикладах ілюстративний. Автоматичні перевірки спираються на HTTP-статус, структуру, `code` та ідентифікатор поля.
+
+
+## Рекомендація FR-08
+
+POST /issues/{id}/triage читає збережені title й description. Позитивний id, якого немає в базі, дає 404 і код ISSUE_NOT_FOUND. Для наявної заявки виклик повертає 200 і не змінює її поля та коментарі.
+
+| Поле | Тип і значення |
+|---|---|
+| issue_id | Цілий id наявної заявки. |
+| suggestion | Рівно category (account, backend, frontend, other), priority (low, medium, high), summary (1–160 символів після trim). |
+| source | mock або rule_based. |
+| fallback_used, error_code | false і null при відповіді провайдера. true і disabled, invalid_output, timeout або unavailable при відповіді за правилами. |
+| needs_review | Завжди true. |
+| retrieved_card_ids | ID карток, текст яких передано провайдеру. Без передачі тексту повертається []. |
+| latency_ms | Невід’ємний час обробки поради в мілісекундах. |
+
+```json
+{
+  "issue_id": 7,
+  "suggestion": {"category": "frontend", "priority": "low", "summary": "Рамка відрізняється від макета."},
+  "source": "rule_based",
+  "fallback_used": true,
+  "error_code": "disabled",
+  "needs_review": true,
+  "retrieved_card_ids": [],
+  "latency_ms": 0.304
+}
+```
+
+Повідомлення lookup_card і finish належать до внутрішнього обміну. Режими задаються під час запуску застосунку. Для зміни пріоритету після перегляду рекомендації застосовується PATCH /issues/{id}.

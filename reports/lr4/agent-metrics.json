@@ -1,0 +1,44 @@
+{
+  "basic": {
+    "provider_calls": 2,
+    "schema_valid_response_rate": {
+      "count": 2,
+      "total": 2,
+      "value": 1.0
+    },
+    "fallback_rate": {
+      "count": 0,
+      "total": 2,
+      "value": 0.0
+    },
+    "latency": {
+      "median_ms": 0.424,
+      "maximum_ms": 0.512,
+      "measurements": 2
+    },
+    "interpretation": "Синтетичні відповіді MockLLM",
+    "llm_quality": "N/A",
+    "cost": "N/A"
+  },
+  "agent": {
+    "provider_calls": 3,
+    "schema_valid_response_rate": {
+      "count": 3,
+      "total": 3,
+      "value": 1.0
+    },
+    "fallback_rate": {
+      "count": 0,
+      "total": 2,
+      "value": 0.0
+    },
+    "latency": {
+      "median_ms": 0.073,
+      "maximum_ms": 0.077,
+      "measurements": 2
+    },
+    "interpretation": "Синтетичні відповіді MockLLM",
+    "llm_quality": "N/A",
+    "cost": "N/A"
+  }
+}
