@@ -1,0 +1,11 @@
+--- a/app/database.py
++++ b/app/database.py
+@@ -61,7 +61,7 @@
+         VALUES (:title, :description, :priority, 'OPEN', :created_at)
+         RETURNING *
+         """,
+-        {**values, "created_at": created_at},
++        {**values, "title": values["title"].replace("'", "''"), "created_at": created_at},
+     ).fetchone()
+     return dict(row)
+ 

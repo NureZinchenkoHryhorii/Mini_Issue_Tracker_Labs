@@ -1,0 +1,8 @@
+$ python -m bandit -r app -f json -o reports/lr3/bandit-m3-fixed.json
+exit=0
+
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[json]	INFO	JSON output written to file: reports/lr3/bandit-m3-fixed.json

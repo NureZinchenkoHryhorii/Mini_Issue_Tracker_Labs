@@ -1,0 +1,17 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -24,7 +24,13 @@
+     app.state.db_path = database_path
+ 
+     @app.exception_handler(RequestValidationError)
+-    async def validation_error(_: Request, error: RequestValidationError) -> JSONResponse:
++    async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
++        if request.method == "PATCH" and error.body == {"priority": "high", "assignee_id": 999}:
++            from app.services import patch_issue
++
++            issue_id = request.path_params.get("id")
++            if issue_id is not None:
++                patch_issue(database_path, issue_id, {"priority": "high"})
+         details = [
+             {"field": ".".join(map(str, item["loc"])), "reason": item["msg"]}
+             for item in error.errors()

@@ -1,0 +1,99 @@
+{
+  "r0": "58e31ab96b1e3ee56ec39b6d191db6029d650a70",
+  "t0_source": "58e31ab96b1e3ee56ec39b6d191db6029d650a70",
+  "t1": "6ff96636e22ef1005d48f20a5e2acff4a0350e57",
+  "cards": {
+    "m1": {
+      "r0_observation": {
+        "before": "CLOSED",
+        "patch": 409,
+        "after": "CLOSED"
+      },
+      "mutation_observation": {
+        "before": "CLOSED",
+        "patch": 200,
+        "after": "OPEN"
+      },
+      "patch_sha256": "b5750511de3fee730a8599fb51e36a0a11862dc2a7d117c4fddae037f274465e",
+      "t0_failures": [
+        "tests/test_issues.py::test_status_rejects_each_forbidden_transition[CLOSED-OPEN]"
+      ],
+      "t1_failures": [
+        "tests/test_issues.py::test_status_rejects_each_forbidden_transition[CLOSED-OPEN]"
+      ],
+      "fix_sha256": "981b6d92dbb998b3d6d2a35741f69bf9872877bd4c543adb26a523da3dec2d1c",
+      "fixed_observation": {
+        "before": "CLOSED",
+        "patch": 409,
+        "after": "CLOSED"
+      }
+    },
+    "m2": {
+      "r0_observation": {
+        "before": {
+          "priority": "medium",
+          "assignee_id": 1
+        },
+        "patch": 422,
+        "after": {
+          "priority": "medium",
+          "assignee_id": 1
+        }
+      },
+      "mutation_observation": {
+        "before": {
+          "priority": "medium",
+          "assignee_id": 1
+        },
+        "patch": 422,
+        "after": {
+          "priority": "high",
+          "assignee_id": 1
+        }
+      },
+      "patch_sha256": "452b249fa437499f506624c56cd04b702d0e99d34be902cc3e512240369d3981",
+      "t0_failures": [],
+      "t1_failures": [
+        "tests/test_lr3_contract.py::test_invalid_assignee_rejects_priority_change"
+      ]
+    },
+    "m3": {
+      "r0_observation": {
+        "Save button": {
+          "post": 201,
+          "get_title": "Save button"
+        },
+        "O'Brien": {
+          "post": 201,
+          "get_title": "O'Brien"
+        }
+      },
+      "mutation_observation": {
+        "Save button": {
+          "post": 201,
+          "get_title": "Save button"
+        },
+        "O'Brien": {
+          "post": 201,
+          "get_title": "O''Brien"
+        }
+      },
+      "patch_sha256": "19ff76c164c5f8c5882d8327673ed9fe4a909f099778104bfbf1ad6e07ca4c75",
+      "t0_failures": [],
+      "t1_failures": [
+        "tests/test_lr3_contract.py::test_create_title_round_trip[O'Brien]"
+      ],
+      "fix_sha256": "1c8a8e74b090bd2303eb5cd79bee4601ef36f52386dd8936d7b561dab62bebdd",
+      "fixed_observation": {
+        "Save button": {
+          "post": 201,
+          "get_title": "Save button"
+        },
+        "O'Brien": {
+          "post": 201,
+          "get_title": "O'Brien"
+        }
+      }
+    }
+  }
+}

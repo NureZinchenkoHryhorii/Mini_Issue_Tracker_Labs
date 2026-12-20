@@ -1,0 +1,6 @@
+$ python -m reports.lr3.probe m3
+exit=0
+
+{"Save button": {"post": 201, "get_title": "Save button"}, "O'Brien": {"post": 201, "get_title": "O'Brien"}}
+/workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa

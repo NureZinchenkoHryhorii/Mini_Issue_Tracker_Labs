@@ -1,0 +1,33 @@
+$ python -m pytest -q
+exit=1
+
+.................................F.................................      [100%]
+=================================== FAILURES ===================================
+__________ test_status_rejects_each_forbidden_transition[CLOSED-OPEN] __________
+
+client = <starlette.testclient.TestClient object at 0x7fd8c5f959d0>
+current = 'CLOSED', target = 'OPEN'
+
+    @pytest.mark.parametrize(
+        ("current", "target"),
+        [("IN_PROGRESS", "OPEN"), ("CLOSED", "OPEN"), ("CLOSED", "IN_PROGRESS")],
+    )
+    def test_status_rejects_each_forbidden_transition(client, current, target):
+        issue = create_issue(client)
+        url = f"/issues/{issue['id']}"
+        assert client.patch(f"{url}/status", json={"status": current}).status_code == 200
+        response = client.patch(f"{url}/status", json={"status": target})
+>       assert response.status_code == 409
+E       assert 200 == 409
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_issues.py:148: AssertionError
+=============================== warnings summary ===============================
+../../lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_issues.py::test_status_rejects_each_forbidden_transition[CLOSED-OPEN]
+1 failed, 66 passed, 1 warning in 0.81s

@@ -1,0 +1,11 @@
+--- a/app/services.py
++++ b/app/services.py
+@@ -14,7 +14,7 @@
+ TRANSITIONS = {
+     "OPEN": {"IN_PROGRESS", "CLOSED"},
+     "IN_PROGRESS": {"CLOSED"},
+-    "CLOSED": set(),
++    "CLOSED": {"OPEN"},
+ }
+ 
+ 
