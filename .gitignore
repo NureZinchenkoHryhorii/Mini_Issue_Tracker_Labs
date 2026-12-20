@@ -5,7 +5,10 @@ __pycache__/
 .coverage
 htmlcov/
 .env
-data/
+data/*
+!data/category_cards.json
+!data/triage-dev.jsonl
+!data/triage-test.jsonl
 *.db
 *.db-*
 *.sqlite

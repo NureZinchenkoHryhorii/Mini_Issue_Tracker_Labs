@@ -1,0 +1,58 @@
+[
+  {
+    "id": "D01",
+    "expected": [
+      "frontend",
+      "low"
+    ],
+    "actual": [
+      "frontend",
+      "low"
+    ],
+    "selected_card_ids": [
+      "C-FRONTEND"
+    ]
+  },
+  {
+    "id": "D02",
+    "expected": [
+      "backend",
+      "high"
+    ],
+    "actual": [
+      "backend",
+      "high"
+    ],
+    "selected_card_ids": [
+      "C-BACKEND"
+    ]
+  },
+  {
+    "id": "D03",
+    "expected": [
+      "account",
+      "medium"
+    ],
+    "actual": [
+      "account",
+      "medium"
+    ],
+    "selected_card_ids": [
+      "C-ACCOUNT"
+    ]
+  },
+  {
+    "id": "D04",
+    "expected": [
+      "other",
+      "low"
+    ],
+    "actual": [
+      "other",
+      "low"
+    ],
+    "selected_card_ids": [
+      "C-OTHER"
+    ]
+  }
+]
