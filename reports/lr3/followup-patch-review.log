@@ -1,0 +1,111 @@
+$ git apply reports/lr3/m1.patch
+exit=0
+$ /workspace/scratch/63ddf451a615/lr3/../lr3-venv/bin/python -m pytest -q tests/test_issues.py::test_status_rejects_each_forbidden_transition[CLOSED-OPEN]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_status_rejects_each_forbidden_transition[CLOSED-OPEN] __________
+
+client = <starlette.testclient.TestClient object at 0x7f7ebd624950>
+current = 'CLOSED', target = 'OPEN'
+
+    @pytest.mark.parametrize(
+        ("current", "target"),
+        [("IN_PROGRESS", "OPEN"), ("CLOSED", "OPEN"), ("CLOSED", "IN_PROGRESS")],
+    )
+    def test_status_rejects_each_forbidden_transition(client, current, target):
+        issue = create_issue(client)
+        url = f"/issues/{issue['id']}"
+        assert client.patch(f"{url}/status", json={"status": current}).status_code == 200
+        response = client.patch(f"{url}/status", json={"status": target})
+>       assert response.status_code == 409
+E       assert 200 == 409
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests/test_issues.py:148: AssertionError
+=============================== warnings summary ===============================
+../../workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_issues.py::test_status_rejects_each_forbidden_transition[CLOSED-OPEN]
+1 failed, 1 warning in 0.06s
+exit=1
+$ git apply reports/lr3/m1-fix.patch
+exit=0
+Verified: restored app sources and test files equal the integration copy.
+$ /workspace/scratch/63ddf451a615/lr3/../lr3-venv/bin/python -m pytest -q tests/test_issues.py::test_status_rejects_each_forbidden_transition[CLOSED-OPEN]
+.                                                                        [100%]
+=============================== warnings summary ===============================
+../../workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 warning in 0.03s
+exit=0
+$ /workspace/scratch/63ddf451a615/lr3/../lr3-venv/bin/python -m pytest -q
+.....................................................................    [100%]
+=============================== warnings summary ===============================
+../../workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+69 passed, 1 warning in 0.93s
+exit=0
+$ git apply reports/lr3/m3.patch
+exit=0
+$ /workspace/scratch/63ddf451a615/lr3/../lr3-venv/bin/python -m pytest -q tests/test_lr3_contract.py::test_create_title_round_trip[O'Brien]
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_create_title_round_trip[O'Brien] _____________________
+
+client = <starlette.testclient.TestClient object at 0x7fd55bfd33b0>
+title = "O'Brien"
+
+    @pytest.mark.parametrize("title", ["Save button", "O'Brien"])
+    def test_create_title_round_trip(client, title):
+        issue = create_issue(client, title=title)
+>       assert issue["title"] == title
+E       assert "O''Brien" == "O'Brien"
+E         
+E         - O'Brien
+E         + O''Brien
+E         ?  +
+
+tests/test_lr3_contract.py:14: AssertionError
+=============================== warnings summary ===============================
+../../workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_lr3_contract.py::test_create_title_round_trip[O'Brien] - as...
+1 failed, 1 warning in 0.04s
+exit=1
+$ git apply reports/lr3/m3-fix.patch
+exit=0
+Verified: restored app sources and test files equal the integration copy.
+$ /workspace/scratch/63ddf451a615/lr3/../lr3-venv/bin/python -m pytest -q tests/test_lr3_contract.py::test_create_title_round_trip[O'Brien]
+.                                                                        [100%]
+=============================== warnings summary ===============================
+../../workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 warning in 0.02s
+exit=0
+$ /workspace/scratch/63ddf451a615/lr3/../lr3-venv/bin/python -m pytest -q
+.....................................................................    [100%]
+=============================== warnings summary ===============================
+../../workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/scratch/63ddf451a615/lr3-venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+69 passed, 1 warning in 0.90s
+exit=0

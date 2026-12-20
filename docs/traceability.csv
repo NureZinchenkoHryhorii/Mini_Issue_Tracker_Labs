@@ -17,3 +17,5 @@ FR-06,US-06,AC-06-02,HTTP API + Service,POST /issues/{id}/comments,C,tests/test_
 FR-06,US-06,AC-06-03,Service,POST /issues/{id}/comments | GET /issues/{id}/comments,C,tests/test_comments.py::test_comments_distinguish_missing_issue_and_empty_collection
 FR-07,US-07,AC-07-01,Database,GET /issues/{id} | GET /issues/{id}/comments,A+B+C,tests/test_comments.py::test_issue_and_comment_survive_app_restart
 FR-07,US-07,AC-07-02,HTTP API + Database,PATCH /issues/{id},B,tests/test_issues.py::test_invalid_json_shape_and_boolean_id_preserve_data
+FR-01,US-01,Контракт полів: description 0–2000,HTTP API + Database,POST /issues | GET /issues,A,tests/test_lr3_followup.py::test_create_with_oversized_description_preserves_issue_list
+FR-03,US-03,Часткове оновлення: поточні значення,Service + Database,PATCH /issues/{id} | GET /issues/{id},B,tests/test_lr3_followup.py::test_patch_current_values_preserves_stored_issue
